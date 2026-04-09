@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  tickets   Ticket[] // Relacionamento: Um usuário pode ter vários ingressos
+  createdAt DateTime @default(now())
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  name        String
+  date        DateTime
+  capacity    Int
+  tickets     Ticket[] // Relacionamento: Um evento tem vários ingressos
+  createdAt   DateTime @default(now())
+}
+
+model Ticket {
+  id        String   @id @default(uuid())
+  eventId   String
+  userId    String?  // Pode ser nulo se o ingresso ainda estiver livre
+  status    String   @default("AVAILABLE") // Status possíveis: AVAILABLE, RESERVED, SOLD
+  
+  event     Event    @relation(fields: [eventId], references: [id])
+  user      User?    @relation(fields: [userId], references: [id])
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
